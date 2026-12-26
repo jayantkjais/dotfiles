@@ -260,9 +260,9 @@ check_linux_tools() {
 }
 
 # ─── Shell ───────────────────────────────────────────────────────────────────
-# macOS uses zsh with Oh My Zsh. Linux keeps bash and gets one line at the top
-# of ~/.bashrc and ~/.profile that loads ~/.config/dotfiles/env.sh (PATH). It
-# must come first because Ubuntu's ~/.bashrc returns early when not interactive.
+# macOS uses zsh with Oh My Zsh. On Linux, load the dot PATH at the top of
+# ~/.bashrc, ~/.profile and any existing ~/.bash_profile or ~/.bash_login.
+# Ubuntu's ~/.bashrc returns early when not interactive.
 
 # shellcheck disable=SC2016 # expanded by the shell that reads the file
 SHELL_HOOK='if [ -f "$HOME/.config/dotfiles/env.sh" ]; then . "$HOME/.config/dotfiles/env.sh"; fi'
@@ -278,12 +278,15 @@ install_shell() {
     return
   fi
   local file
-  for file in "${HOME}/.bashrc" "${HOME}/.profile"; do
+  for file in "${HOME}/.bashrc" "${HOME}/.profile" "${HOME}/.bash_profile" "${HOME}/.bash_login"; do
+    case "${file##*/}" in
+      .bash_profile|.bash_login) [[ -f "$file" ]] || continue ;;
+    esac
     grep -qF '.config/dotfiles/env.sh' "$file" 2>/dev/null && continue
     { printf '%s\n' "$SHELL_HOOK"; cat "$file" 2>/dev/null || true; } >"${file}.dot-tmp"
     cat "${file}.dot-tmp" >"$file" && rm -f "${file}.dot-tmp"
   done
-  ok "~/.bashrc and ~/.profile load the dot PATH"
+  ok "Bash startup files load the dot PATH"
 }
 
 check_shell() {
@@ -292,6 +295,15 @@ check_shell() {
     return 0
   fi
   grep -qF '.config/dotfiles/env.sh' "${HOME}/.bashrc" 2>/dev/null || { warn "~/.bashrc does not load the dot PATH"; return 1; }
+  local file
+  for file in .bash_profile .bash_login .profile; do
+    # Bash reads the first existing, readable login file.
+    [[ -f "${HOME}/$file" && -r "${HOME}/$file" ]] || continue
+    grep -qF '.config/dotfiles/env.sh' "${HOME}/$file" || { warn "~/$file does not load the dot PATH"; return 1; }
+    return 0
+  done
+  warn "No Bash login profile loads the dot PATH"
+  return 1
 }
 
 # ─── Pi ──────────────────────────────────────────────────────────────────────

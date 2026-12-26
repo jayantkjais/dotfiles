@@ -58,7 +58,7 @@ templates/pi/           Pi files copied once, then owned by Pi
 - **Links.** `dot link` (also run by setup and update) links every file under `home/` into `$HOME`. Anything already in the way moves to `~/.local/state/dotfiles/backups/<timestamp>/`. `home/Library/` is not linked on Linux.
 - **Profiles (macOS).** `dot setup work` saves `work` to `~/.config/dotfiles/profile`. Every Mac installs `packages/bundle`, plus `bundle.<profile>` unless the profile is `base`.
 - **Linux tools.** Setup runs each line of `packages/install.linux` whose command is missing; update runs them all again. `install_release` in `dot` downloads the latest GitHub or GitLab release.
-- **Shell.** macOS uses zsh with Oh My Zsh. Linux keeps bash. Setup adds one line to the top of `~/.bashrc` and `~/.profile` that loads `~/.config/dotfiles/env.sh`, so `~/.local/bin` and asdf shims are on `PATH` even for non-interactive SSH commands.
+- **Shell.** macOS uses zsh with Oh My Zsh. Linux keeps bash. Setup adds one line to the top of `~/.bashrc`, `~/.profile`, and any existing `~/.bash_profile` or `~/.bash_login`. The line loads `~/.config/dotfiles/env.sh` so `~/.local/bin` and asdf shims are on `PATH` when those shells start.
 - **Local shell config.** `~/.zshrc` sources `~/.zshrc.local` when it exists. Keep machine-specific or work-only settings there.
 
 ## Pi

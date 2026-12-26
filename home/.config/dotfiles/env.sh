@@ -1,6 +1,7 @@
 # shellcheck shell=sh
 # Managed by dot. Puts user-local commands and asdf shims on PATH.
-# Sourced from ~/.bashrc and ~/.profile on Linux; POSIX sh, safe to source
+# Sourced from ~/.bashrc, ~/.profile and existing Bash login files on Linux.
+# POSIX sh, safe to source
 # repeatedly and harmless on macOS. ~/.local/bin ends up ahead of the shims so
 # wrappers such as ~/.local/bin/pi win over asdf shims, as in ~/.zshrc.
 
